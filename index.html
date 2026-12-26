@@ -189,6 +189,24 @@ header .hero-grid {
         }
         .app-tag:hover { border-color: var(--accent); color: #fff; background: rgba(245, 158, 11, 0.05); }
 
+
+        /* Achievement Gallery */
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+        .achievement-card { overflow: hidden; }
+        .achievement-card img {
+            width: 100%; height: 230px; object-fit: contain;
+            display: block; background: rgba(255,255,255,0.04);
+            padding: 10px;
+        }
+        .achievement-caption {
+            padding: 16px 20px; color: var(--text-dim);
+            font-size: 0.9rem; text-align: center;
+        }
+
         /* CTA */
         .cta-box {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
@@ -337,6 +355,16 @@ header .hero-grid {
                 <span class="app-tag">Museums</span>
                 <span class="app-tag">Event Venues</span>
             </div>
+        </section>
+
+
+        <!-- ACHIEVEMENTS: automatically displays uploaded achievement1, achievement2, etc. -->
+        <section id="achievements" style="display:none;">
+            <div class="section-title">
+                <h2>Achievements & Recognition</h2>
+                <p>Milestones, awards, exhibitions and recognition earned by the project.</p>
+            </div>
+            <div class="achievement-grid" id="achievementGallery"></div>
         </section>
 
         <!-- SECTION 7: TIMELINE -->
@@ -518,6 +546,68 @@ header .hero-grid {
             <p>&copy; 2026 SecureZone Technologies. All Rights Reserved. | Government-Grade Public Safety Platform</p>
         </footer>
     </div>
+
+
+    <script>
+        // GitHub Pages/static hosting cannot list a folder automatically.
+        // This checks common image extensions and displays every matching
+        // achievement1, achievement2, achievement3... image automatically.
+        (function () {
+            const gallery = document.getElementById('achievementGallery');
+            const section = document.getElementById('achievements');
+            const extensions = ['png', 'jpg', 'jpeg', 'webp'];
+            const maxImagesToCheck = 50;
+
+            async function findImage(number) {
+                for (const extension of extensions) {
+                    const filename = `achievement${number}.${extension}`;
+                    const exists = await new Promise(resolve => {
+                        const image = new Image();
+                        image.onload = () => resolve(true);
+                        image.onerror = () => resolve(false);
+                        image.src = filename + '?check=' + Date.now();
+                    });
+                    if (exists) return filename;
+                }
+                return null;
+            }
+
+            async function loadAchievements() {
+                const checks = [];
+                for (let number = 1; number <= maxImagesToCheck; number++) {
+                    checks.push(findImage(number).then(filename => ({ number, filename })));
+                }
+                const results = await Promise.all(checks);
+                const available = results
+                    .filter(item => item.filename)
+                    .sort((a, b) => a.number - b.number);
+
+                if (!available.length) return;
+
+                available.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'achievement-card glass';
+
+                    const image = document.createElement('img');
+                    image.src = item.filename;
+                    image.alt = `Project achievement ${item.number}`;
+                    image.loading = 'lazy';
+
+                    const caption = document.createElement('div');
+                    caption.className = 'achievement-caption';
+                    caption.textContent = `Achievement ${item.number}`;
+
+                    card.appendChild(image);
+                    card.appendChild(caption);
+                    gallery.appendChild(card);
+                });
+
+                section.style.display = '';
+            }
+
+            loadAchievements();
+        })();
+    </script>
 
 </body>
 </html>
