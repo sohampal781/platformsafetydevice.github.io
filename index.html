@@ -192,19 +192,24 @@ header .hero-grid {
 
         /* Achievement Gallery */
         .achievement-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            width: 100%;
         }
-        .achievement-card { overflow: hidden; }
+        .achievement-card {
+            width: 100%;
+            overflow: hidden;
+            padding: 12px;
+        }
         .achievement-card img {
-            width: 100%; height: 230px; object-fit: contain;
-            display: block; background: rgba(255,255,255,0.04);
-            padding: 10px;
-        }
-        .achievement-caption {
-            padding: 16px 20px; color: var(--text-dim);
-            font-size: 0.9rem; text-align: center;
+            width: 100%;
+            height: auto;
+            max-height: none;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+            padding: 0;
         }
 
         /* CTA */
@@ -593,12 +598,7 @@ header .hero-grid {
                     image.alt = `Project achievement ${item.number}`;
                     image.loading = 'lazy';
 
-                    const caption = document.createElement('div');
-                    caption.className = 'achievement-caption';
-                    caption.textContent = `Achievement ${item.number}`;
-
                     card.appendChild(image);
-                    card.appendChild(caption);
                     gallery.appendChild(card);
                 });
 
